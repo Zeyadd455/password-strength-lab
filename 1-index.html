@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Password Strength Lab</title>
+<meta name="description" content="A client-side password strength analyzer: entropy, pattern detection, crack-time estimates and hash comparison. Nothing leaves your browser." />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 7l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9v-6l7-3z' fill='none' stroke='%2338e0b0' stroke-width='2'/%3E%3Cpath d='M12.5 16.5l2.5 2.5 4.5-5' fill='none' stroke='%2338e0b0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="site">
+  <div class="wrap head-row">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#111c33"/>
+        <path d="M16 7l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9v-6l7-3z" fill="none" stroke="#38e0b0" stroke-width="2"/>
+        <path d="M12.5 16.5l2.5 2.5 4.5-5" fill="none" stroke="#38e0b0" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Password Strength Lab</span>
+    </div>
+    <button id="langBtn" class="ghost" type="button" aria-label="Switch language">العربية</button>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero">
+    <h1 data-i18n="title">How strong is that password, really?</h1>
+    <p class="lede" data-i18n="lede">Type a password to see how many guesses an attacker needs, which patterns make it weak, and how long it would survive offline cracking. Everything runs in your browser: nothing is sent anywhere.</p>
+  </section>
+
+  <section class="card input-card" aria-labelledby="pwLabel">
+    <label id="pwLabel" for="pw" data-i18n="pwLabel">Password</label>
+    <div class="input-row">
+      <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Type or paste a password…" aria-describedby="meterText" />
+      <button id="toggle" class="ghost" type="button" aria-pressed="false" data-i18n="show">Show</button>
+    </div>
+
+    <div class="meter" role="img" aria-hidden="true">
+      <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+    </div>
+    <p id="meterText" class="meter-text" aria-live="polite"><span data-i18n="startTyping">Start typing to see the analysis.</span></p>
+
+    <dl class="stats">
+      <div><dt data-i18n="bits">Estimated entropy</dt><dd id="bits">—</dd></div>
+      <div><dt data-i18n="guesses">Guesses to crack</dt><dd id="guesses">—</dd></div>
+      <div><dt data-i18n="length">Length</dt><dd id="len">—</dd></div>
+      <div><dt data-i18n="charset">Character pool</dt><dd id="pool">—</dd></div>
+    </dl>
+  </section>
+
+  <div class="grid2">
+    <section class="card" aria-labelledby="timeHead">
+      <h2 id="timeHead" data-i18n="crackHead">Time to crack</h2>
+      <p class="hint" data-i18n="crackHint">Same password, different attacker. The offline rows assume the attacker already has a copy of the hash.</p>
+      <table class="times">
+        <tbody id="timesBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card" aria-labelledby="weakHead">
+      <h2 id="weakHead" data-i18n="weakHead">What weakens it</h2>
+      <ul id="issues" class="issues"><li class="muted" data-i18n="noIssues">No obvious patterns detected.</li></ul>
+      <h3 data-i18n="adviceHead">What to do instead</h3>
+      <ul id="advice" class="issues advice"></ul>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="genHead">
+    <div class="card-head">
+      <h2 id="genHead" data-i18n="genHead">Generate a strong passphrase</h2>
+      <button id="genBtn" class="primary" type="button" data-i18n="genBtn">Generate</button>
+    </div>
+    <p class="hint" data-i18n="genHint">Random words from a fixed list, chosen with your browser's cryptographic random generator. Long and easy to remember beats short and clever.</p>
+    <output id="genOut" class="gen-out" aria-live="polite">—</output>
+    <div class="gen-meta"><span id="genBits"></span><button id="copyBtn" class="ghost" type="button" data-i18n="copy">Copy</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="hashHead">
+    <h2 id="hashHead" data-i18n="hashHead">Why the hash function matters</h2>
+    <p class="hint" data-i18n="hashHint">Your password hashed locally with three algorithms. A fast hash such as MD5 gives an attacker billions of tries per second; that is why password storage needs slow, salted functions such as Argon2, scrypt or bcrypt.</p>
+    <div class="hashes" id="hashes"></div>
+  </section>
+
+  <section class="card note" aria-labelledby="privacyHead">
+    <h2 id="privacyHead" data-i18n="privacyHead">Privacy</h2>
+    <p data-i18n="privacyBody">This page has no backend and makes no network requests. The password you type stays in this tab, and it is gone when you close it. Do not paste a real password into any strength checker you do not control, including this one if you downloaded it from someone else.</p>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <p><span data-i18n="builtBy">Built by</span> <strong>Zeyad Mohamed</strong> · <a href="https://github.com/Zeyadd455/password-strength-lab" rel="noopener">source</a> · <span data-i18n="license">MIT licence</span></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
